@@ -54,3 +54,9 @@ node --test
 ```
 
 Open `rowpair.html` in a modern desktop browser. Each script, the stylesheet, the icon and the MIT license are included. The builder reads the checked-in files only. It has no access to a browser session. Documentation links still need a network connection.
+
+<!-- related -->
+
+## Related tools
+
+Use [Locale Stencil](https://github.com/anlan666/locale-stencil) to check variables after exporting strings to JSON. [Browse all ten demos](https://anlan666.github.io/anlan3422/).

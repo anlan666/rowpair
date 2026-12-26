@@ -30,3 +30,9 @@ node --test
 node scripts/standalone.js > rowpair.html
 node --test
 ```
+
+<!-- related -->
+
+## 相关工具
+
+[用 Locale Stencil 用 JSON 语言文件检查翻译变量](https://github.com/anlan666/locale-stencil) · [浏览全部十款工具](https://anlan666.github.io/anlan3422/?lang=zh)
