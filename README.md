@@ -41,3 +41,16 @@ By default the CLI exits 0 after producing a report. `--check` returns 1 on any 
 Filters affect the screen only. Reports contain **all** finding groups. JSON preserves original strings and full records for affected rows, including ignored columns. Audit CSV uses one row per changed cell, with JSON records for additions, removals and conflicts. It prefixes formula-like cells with an apostrophe. Spreadsheet import and re-save behavior varies. Treat untrusted CSV as text, review [formula injection risks](https://owasp.org/www-community/attacks/CSV_Injection), and use JSON for exact values.
 
 For a parser report please include a tiny synthetic two-file example, the chosen keys and your expected result.
+
+<!-- portable -->
+
+## Carry a single HTML file
+
+Open the demo in [English](https://anlan666.github.io/rowpair/?lang=en) or [简体中文](https://anlan666.github.io/rowpair/?lang=zh). Switch languages from the header. With Node.js 20+ you can also turn a reviewed checkout into one self-contained file. Keep it on a USB drive or use it on a machine without internet access.
+
+```sh
+node scripts/standalone.js > rowpair.html
+node --test
+```
+
+Open `rowpair.html` in a modern desktop browser. Each script, the stylesheet, the icon and the MIT license are included. The builder reads the checked-in files only. It has no access to a browser session. Documentation links still need a network connection.

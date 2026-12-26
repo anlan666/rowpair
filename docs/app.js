@@ -6,10 +6,10 @@ const esc = (value) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
-const metric = (title, value) => `<div><small>${esc(title)}</small><b>${esc(value)}</b></div>`
+const metric = (title, value) => `<div><small>${esc(say(title))}</small><b>${esc(value)}</b></div>`
 function notice(message = '', bad = false) {
   const banner = $('#notice')
-  banner.textContent = message
+  banner.textContent = say(message)
   banner.classList.toggle('bad', bad)
 }
 function save(name, data, mime = 'application/json') {
@@ -76,13 +76,7 @@ const choice = (col, i, selected) =>
   `<label><input type="checkbox" value="${i}" ${selected ? 'checked' : ''}>${esc(col)}</label>`
 function setup(keys = []) {
   $('#swap').disabled = $('#pair').hidden = !(pair[0] && pair[1])
-  for (const [i, id] of ['A', 'B'].entries()) {
-    const item = pair[i]
-    $('#name' + id).textContent = item?.name || 'Drop a file'
-    $('#size' + id).textContent = item
-      ? `${item.rows.length} records · ${item.header.length} columns · ${item.sep === '\t' ? 'tab' : item.sep === ';' ? 'semicolon' : 'comma'}`
-      : 'UTF-8 CSV / TSV'
-  }
+  fileLabels()
   if (!pair[0] || !pair[1]) {
     notice('Select the other file to compare.')
     return
@@ -98,7 +92,7 @@ function compare() {
     ignored = checked('#ignore').filter((k) => !keys.includes(k))
   $('#ignore').innerHTML =
     common.map((c, i) => (keys.includes(c) ? '' : choice(c, i, ignored.includes(c)))).join('') ||
-    '<small>No other shared columns.</small>'
+    `<small>${say('No other shared columns.')}</small>`
   $('#report').hidden = true
   if (!keys.length) {
     notice(
@@ -111,18 +105,7 @@ function compare() {
   }
   try {
     report = R.compare(pair[0], pair[1], keys, { trim: $('#trim').checked, ignore: ignored })
-    const { totals: t, columns: c } = report
-    $('#summary').innerHTML = [
-      ['Changed', t.changed],
-      ['Added', t.added],
-      ['Removed', t.removed],
-      ['Conflicts', t.conflict],
-      ['Same', t.same],
-    ]
-      .map((x) => metric(...x))
-      .join('')
-    $('#columns').textContent =
-      `${t.cells} changed cells · ${c.added.length ? 'Added columns: ' + c.added.join(', ') : 'No added columns'} · ${c.removed.length ? 'Removed columns: ' + c.removed.join(', ') : 'No removed columns'}`
+    summaryLabels()
     $('#report').hidden = false
     cap = 100
     notice()
@@ -139,7 +122,7 @@ function records(row, side) {
     values: Object.fromEntries(report.columns[side].map((k, i) => [k, rec.values[i]])),
   }))
   const text = JSON.stringify(expand.slice(0, 20), null, 2)
-  return `<details><summary>${list.length} row(s) · L${list[0].line}</summary><pre>${esc(text.slice(0, 5000))}${list.length > 20 || text.length > 5000 ? '…' : ''}</pre></details>`
+  return `<details><summary>${list.length} ${say('row(s)', '行')} · L${list[0].line}</summary><pre>${esc(text.slice(0, 5000))}${list.length > 20 || text.length > 5000 ? '…' : ''}</pre></details>`
 }
 function render() {
   if (!report) return
@@ -153,7 +136,7 @@ function render() {
     rows
       .slice(0, cap)
       .map((x) => {
-        const header = `<td><span class="pill ${x.state}">${x.state}</span></td><td>${cell(x.key)}</td>`
+        const header = `<td><span class="pill ${x.state}">${say(x.state)}</span></td><td>${cell(x.key)}</td>`
         if (x.state === 'changed')
           return x.fields
             .map(
@@ -161,12 +144,14 @@ function render() {
                 `<tr>${header}<td>${esc(f.column)}</td><td class="prior">${cell(f.from)}</td><td class="next">${cell(f.to)}</td></tr>`,
             )
             .join('')
-        return `<tr>${header}<td>${x.why || 'whole row'}</td><td>${records(x, 'before')}</td><td>${records(x, 'after')}</td></tr>`
+        return `<tr>${header}<td>${say(x.why || 'whole row')}</td><td>${records(x, 'before')}</td><td>${records(x, 'after')}</td></tr>`
       })
-      .join('') || '<tr><td colspan="5">No row differences in this view.</td></tr>'
+      .join('') || `<tr><td colspan="5">${say('No row differences in this view.')}</td></tr>`
   $('#more').hidden = cap >= rows.length
-  $('#counts').textContent =
-    `${Math.min(cap, rows.length)} of ${rows.length} finding groups · ${report.totals.conflict} unresolved in total`
+  $('#counts').textContent = say(
+    `${Math.min(cap, rows.length)} of ${rows.length} finding groups · ${report.totals.conflict} unresolved in total`,
+    `显示 ${Math.min(cap, rows.length)} / ${rows.length} 组结果 · 共 ${report.totals.conflict} 组未解决的冲突`,
+  )
 }
 async function load(file, i) {
   const table = { name: file.name, ...R.parse(await readText(file, 20)) }
@@ -217,3 +202,40 @@ $('#more').onclick = () => {
 $('#csv').onclick = () => save('audit.csv', '\uFEFF' + R.audit(report), 'text/csv;charset=utf-8')
 $('#json').onclick = () => save('differences.json', JSON.stringify(report, null, 2))
 $('#demo').click()
+
+function fileLabels() {
+  for (const [i, id] of ['A', 'B'].entries()) {
+    const item = pair[i]
+    $('#name' + id).textContent = item?.name || say('Drop a file')
+    $('#size' + id).textContent = item
+      ? say(
+          `${item.rows.length} records · ${item.header.length} columns · ${item.sep === '\t' ? 'tab' : item.sep === ';' ? 'semicolon' : 'comma'}`,
+          `${item.rows.length} 行 · ${item.header.length} 列 · ${item.sep === '\t' ? '制表符' : item.sep === ';' ? '分号' : '逗号'}分隔`,
+        )
+      : 'UTF-8 CSV / TSV'
+  }
+}
+
+function summaryLabels() {
+  const { totals: t, columns: c } = report
+  $('#summary').innerHTML = [
+    ['Changed', t.changed],
+    ['Added', t.added],
+    ['Removed', t.removed],
+    ['Conflicts', t.conflict],
+    ['Same', t.same],
+  ]
+    .map((x) => metric(...x))
+    .join('')
+  $('#columns').textContent = say(
+    `${t.cells} changed cells · ${c.added.length ? 'Added columns: ' + c.added.join(', ') : 'No added columns'} · ${c.removed.length ? 'Removed columns: ' + c.removed.join(', ') : 'No removed columns'}`,
+    `${t.cells} 个单元格改变 · ${c.added.length ? '新增列 ' + c.added.join('、') : '无新增列'} · ${c.removed.length ? '删除列 ' + c.removed.join('、') : '无删除列'}`,
+  )
+}
+
+LocaleUI.onChange(() => {
+  fileLabels()
+  if (!report || $('#report').hidden || $('#pair').hidden) return
+  summaryLabels()
+  render()
+})
