@@ -1,0 +1,27 @@
+{
+  "name": "@anlan666/rowpair",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare CSV exports by one or more key columns. Isolate ambiguous rows, inspect changed cells and export an audit trail offline.",
+  "license": "MIT",
+  "main": "docs/core.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": "github:anlan666/rowpair",
+  "keywords": [
+    "csv",
+    "csv-diff",
+    "data-analysis",
+    "data-cleaning",
+    "cli",
+    "tsv",
+    "reconciliation"
+  ],
+  "bin": {
+    "rowpair": "cli.js"
+  }
+}

@@ -1,0 +1,8 @@
+order,sku,item,qty,status
+001,P2,Notebook,3,packed
+002,B1,"Pen, blue",2,packed
+003,T3,Tape,1,held
+004,D5,Diary,1,packed
+005,K1,Clip,6,packed
+005,K1,Clip,4,held
+006,T4,Label,2,held

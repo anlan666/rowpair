@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Rowpair · Reconcile two exports</title>
+    <meta
+      name="description"
+      content="Compare CSV exports by one or more key columns. Isolate ambiguous rows, inspect changed cells and export an audit trail offline."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <svg viewBox="0 0 32 32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="7" fill="#265baf" />
+          <path
+            d="M5 6h10v5H5zM17 6h10v5H17zM5 14h10v5H5zM17 14h6v5h-6zM5 22h10v5H5zM17 22h10v5H17z"
+            fill="#fff"
+          /></svg
+        ><strong>Rowpair</strong>
+      </div>
+      <nav class="row">
+        <span class="muted">Local processing · No uploads</span>
+        <a
+          class="btn"
+          href="https://github.com/anlan666/rowpair/blob/main/README.zh-CN.md"
+          target="_blank"
+          rel="noopener"
+          >中文指南</a
+        >
+        <a class="btn" href="https://github.com/anlan666/rowpair" target="_blank" rel="noopener"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to process files in this tab.</noscript>
+      <div class="bar intro">
+        <div>
+          <h1>New order. Same rows?</h1>
+          <p>
+            Compare CSV or TSV exports by key. Inspect changed cells and keep ambiguous matches
+            separate.
+          </p>
+        </div>
+        <div class="row">
+          <button id="demo">Example</button><button id="swap">Swap files</button>
+        </div>
+      </div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <div class="stack">
+        <div class="two">
+          <section class="bar panel load" id="before">
+            <div>
+              <span class="overline">A / Before</span>
+              <h2 id="nameA"></h2>
+              <small id="sizeA"></small>
+            </div>
+            <button id="openA">Open A</button>
+          </section>
+          <section class="bar panel load" id="after">
+            <div>
+              <span class="overline">B / After</span>
+              <h2 id="nameB"></h2>
+              <small id="sizeB"></small>
+            </div>
+            <button id="openB">Open B</button>
+          </section>
+        </div>
+        <div id="pair" class="stack">
+          <section class="stack panel settings">
+            <div class="bar">
+              <h2>Match by</h2>
+              <label><input type="checkbox" id="trim" /> Trim key whitespace</label>
+            </div>
+            <div id="keys" class="row"></div>
+            <details>
+              <summary>Ignore values in selected columns</summary>
+              <div id="ignore" class="row"></div>
+            </details>
+          </section>
+          <div id="report" class="stack">
+            <div class="metrics" id="summary"></div>
+            <section class="panel stack">
+              <div class="bar">
+                <h2>Differences</h2>
+                <div class="row">
+                  <select id="filter" aria-label="Filter changes">
+                    <option value="">All findings</option>
+                    <option value="conflict">Conflicts</option>
+                    <option value="changed">Changed</option>
+                    <option value="removed">Removed</option>
+                    <option value="added">Added</option></select
+                  ><input
+                    id="find"
+                    type="search"
+                    placeholder="Key or value"
+                    aria-label="Search differences"
+                  />
+                </div>
+              </div>
+              <p id="columns" class="muted"></p>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>State</th>
+                      <th>Key</th>
+                      <th>Column / reason</th>
+                      <th>Before</th>
+                      <th>After</th>
+                    </tr>
+                  </thead>
+                  <tbody id="list"></tbody>
+                </table>
+              </div>
+              <button id="more">More rows</button>
+              <div class="bar">
+                <span id="counts" class="muted"></span>
+                <div class="row">
+                  <button id="json">Full JSON</button
+                  ><button id="csv" class="primary">Audit CSV</button>
+                </div>
+              </div>
+            </section>
+            <p class="muted">
+              Downloads include every difference, even when filtered. Full records may contain
+              ignored fields. CSV prefixes formula-like cells with an apostrophe. Use JSON for exact
+              text.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <span>Rowpair · MIT · No telemetry</span>
+      <div class="row">
+        <a href="https://github.com/anlan666/rowpair#readme" target="_blank" rel="noopener"
+          >Documentation</a
+        ><a href="https://github.com/anlan666/rowpair/issues" target="_blank" rel="noopener"
+          >Report an issue</a
+        >
+      </div>
+    </footer>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
